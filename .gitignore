@@ -1,0 +1,9 @@
+# Local runtime data and Vault DX installation
+.vault-parity-data/
+.tools/
+
+# Generated coverage output
+cover_db/
+coverage-html/
+coverage-detail.txt
+coverage-summary.txt

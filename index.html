@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Vault Parity</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="styles.css" />
+    <style>
+      .compare-actions { display:flex; align-items:center; justify-content:flex-end; gap:12px; max-width:62%; }
+      .compare-actions .comparison-action-error { color:var(--red); font-weight:700; line-height:1.45; text-align:right; }
+      .comparison-action-error[hidden] { display:none; }
+      .header-action { margin-left:10px; border:0; background:transparent; color:var(--teal); font:700 10px Manrope; cursor:pointer; text-decoration:underline; }
+      .release-footer { max-width:1190px; margin:0 auto; padding:0 28px 26px; color:var(--muted); font:500 10px 'DM Mono',monospace; }
+      .usage-name-dialog { position:fixed; inset:0; z-index:20; display:grid; place-items:center; padding:20px; background:rgba(16,34,41,.42); }
+      .usage-name-dialog[hidden] { display:none; }
+      .usage-name-card { width:min(420px,100%); padding:27px; border-radius:15px; background:#fff; box-shadow:0 18px 52px rgba(16,34,41,.24); }
+      .usage-name-card h2 { margin:0 0 8px; }.usage-name-card p { margin:0 0 18px; color:var(--muted); font-size:12px; line-height:1.55; }.usage-name-card label { display:grid; gap:6px; font-size:11px; font-weight:800; }.usage-name-card button { margin-top:16px; width:100%; border:0; border-radius:8px; background:var(--teal); color:#fff; padding:12px; font:700 12px Manrope; cursor:pointer; }.usage-name-error { min-height:18px; margin:8px 0 0!important; color:var(--red)!important; font-weight:700; }
+      @media (max-width:760px) { .compare-row,.compare-actions { align-items:stretch; flex-direction:column; } .compare-actions { max-width:none; } .compare-actions .comparison-action-error { text-align:left; } }
+    </style>
+  </head>
+  <body>
+    <section id="usage-name-dialog" class="usage-name-dialog" role="dialog" aria-modal="true" aria-labelledby="usage-name-title">
+      <form id="usage-name-form" class="usage-name-card" novalidate>
+        <p class="eyebrow">Utility activity tracking</p><h2 id="usage-name-title">What is your name?</h2>
+        <p>This is not a login. Your name is recorded locally with utility actions for seven days. Vault usernames, passwords, and credentials are never included in this activity log.</p>
+        <label>Your name<input id="usage-name-input" name="usageName" autocomplete="name" maxlength="80" placeholder="e.g. Anurag Sharma" required /></label>
+        <p id="usage-name-error" class="usage-name-error" role="alert"></p><button type="submit">Continue to Vault Parity</button>
+      </form>
+    </section>
+    <main class="shell">
+      <header>
+        <div class="brand"><span class="brand-mark">V</span><span>Vault Parity</span></div>
+        <div class="header-meta"><div class="partner-logos" aria-label="Accenture and Roche"><span class="accenture-logo" aria-label="Accenture">accenture<span aria-hidden="true">›</span></span><span class="partner-divider" aria-hidden="true"></span><span class="roche-logo" aria-label="Roche"><svg viewBox="0 0 92 34" role="img" aria-hidden="true"><path d="M14 1h64l13 16-13 16H14L1 17 14 1Z" fill="none" stroke="currentColor" stroke-width="2"></path><text x="46" y="22" text-anchor="middle">ROCHE</text></svg></span></div><div class="header-note"><span class="dot"></span> Configuration comparison workspace <button id="open-latest-report" class="header-action" type="button" hidden>Open latest report</button></div></div>
+      </header>
+
+      <section class="hero">
+        <div>
+          <p class="eyebrow">Source ↔ Target</p>
+          <h1>Know exactly what changed.</h1>
+          <p class="subhead">Connect two Veeva Vault environments, validate access, and compare configuration differences in one focused report.</p>
+        </div>
+        <div class="security-callout"><span>◈</span><p><strong>Credentials stay transient.</strong><br />They are used only to test and establish the current session.</p></div>
+      </section>
+
+      <section class="stepper" aria-label="Comparison stages">
+        <div class="step active"><span>1</span><p><strong>Connect</strong><small>Validate both Vaults</small></p></div>
+        <div class="line"></div>
+        <div class="step"><span>2</span><p><strong>Scope</strong><small>Choose what to compare</small></p></div>
+        <div class="line"></div>
+        <div class="step"><span>3</span><p><strong>Compare</strong><small>Review differences</small></p></div>
+      </section>
+
+      <form id="connection-form" novalidate>
+        <section class="panel connections">
+          <div class="panel-title">
+            <div><p class="eyebrow">Environment connections</p><h2>Connect two Vault environments</h2></div>
+            <p class="required"><span>*</span> Required to continue</p>
+          </div>
+          <div class="environment-grid">
+            <fieldset class="environment" data-env="sit">
+              <legend><span class="env-dot sit"></span> Source environment</legend>
+              <label class="saved-environment">Saved environment<select name="sitSaved" data-saved="sit"><option value="">Select saved source environment…</option></select></label>
+              <label>Environment name<input name="sitName" placeholder="e.g. SIT" autocomplete="off" required /></label>
+              <label>Vault URL<input name="sitUrl" type="url" placeholder="https://your-source.veevavault.com" required /></label>
+              <label>Username<input name="sitUser" autocomplete="username" placeholder="service-account@company.com" required /></label>
+              <label>Vault password<div class="password-wrap"><input name="sitSecret" type="password" autocomplete="current-password" placeholder="Enter credential" required /><button type="button" class="show-secret" aria-label="Show credential">Show</button></div></label>
+              <button class="test-connection" type="button" data-target="sit">Connect source <span>→</span></button>
+              <p class="connection-state" id="sit-state" aria-live="polite">Not connected</p>
+            </fieldset>
+            <fieldset class="environment" data-env="uat">
+              <legend><span class="env-dot uat"></span> Target environment</legend>
+              <label class="saved-environment">Saved environment<select name="uatSaved" data-saved="uat"><option value="">Select saved target environment…</option></select></label>
+              <label>Environment name<input name="uatName" placeholder="e.g. UAT" autocomplete="off" required /></label>
+              <label>Vault URL<input name="uatUrl" type="url" placeholder="https://your-target.veevavault.com" required /></label>
+              <label>Username<input name="uatUser" autocomplete="username" placeholder="service-account@company.com" required /></label>
+              <label>Vault password<div class="password-wrap"><input name="uatSecret" type="password" autocomplete="current-password" placeholder="Enter credential" required /><button type="button" class="show-secret" aria-label="Show credential">Show</button></div></label>
+              <button class="test-connection" type="button" data-target="uat">Connect target <span>→</span></button>
+              <p class="connection-state" id="uat-state" aria-live="polite">Not connected</p>
+            </fieldset>
+          </div>
+          <div class="helper-row"><span>ⓘ</span><p>Passwords establish a short-lived Vault session for the current DX comparison. Service-token/OAuth secret injection is a separate production hardening step. Do not store secrets in the browser, logs, URLs, or exports.</p></div>
+        </section>
+
+        <section class="panel scope-panel" id="scope-panel" aria-disabled="true">
+          <div class="panel-title"><div><p class="eyebrow">Comparison scope</p><h2>Choose what to inspect</h2></div><div class="scope-actions"><button id="select-all-scope" class="secondary" type="button">Select all</button><button id="select-none-scope" class="secondary" type="button">Select none</button><span class="locked" id="scope-lock-status">Locked until both connections pass</span></div></div>
+          <div class="scope-summary"><strong id="scope-summary-title">All configuration areas included</strong><span id="scope-summary-detail">Permissions, metadata, fields, page layouts, and supported widgets</span></div>
+          <div class="scope-grid">
+            <label class="scope-card selected"><input type="checkbox" checked name="scope" value="permissions" /><span class="checkbox"></span><span><strong>Permissions & access</strong><small>Profiles, permission sets, atomic security</small></span></label>
+            <label class="scope-card selected"><input type="checkbox" checked name="scope" value="metadata" /><span class="checkbox"></span><span><strong>Metadata configuration</strong><small>Objects, lifecycles, settings</small></span></label>
+            <label class="scope-card selected"><input type="checkbox" checked name="scope" value="fields" /><span class="checkbox"></span><span><strong>Field-level settings</strong><small>Properties, security, validation</small></span></label>
+            <label class="scope-card selected"><input type="checkbox" checked name="scope" value="layouts" /><span class="checkbox"></span><span><strong>Page layouts</strong><small>Sections, ordering, field placement</small></span></label>
+            <label class="scope-card selected"><input type="checkbox" checked name="scope" value="widgets" /><span class="checkbox"></span><span><strong>Widgets</strong><small>Supported dashboard and page widgets</small></span></label>
+            <label class="scope-card selected"><input type="checkbox" checked name="scope" value="objects" /><span class="checkbox"></span><span><strong>Objects</strong><small>Object definitions and settings</small></span></label>
+            <label class="scope-card selected"><input type="checkbox" checked name="scope" value="object_types" /><span class="checkbox"></span><span><strong>Object types</strong><small>Types and type-specific settings</small></span></label>
+            <label class="scope-card selected"><input type="checkbox" checked name="scope" value="workflows" /><span class="checkbox"></span><span><strong>Workflows</strong><small>Workflow definitions and actions</small></span></label>
+            <label class="scope-card selected"><input type="checkbox" checked name="scope" value="lifecycles" /><span class="checkbox"></span><span><strong>Lifecycles</strong><small>States, transitions, and roles</small></span></label>
+            <label class="scope-card selected"><input type="checkbox" checked name="scope" value="picklists" /><span class="checkbox"></span><span><strong>Picklists</strong><small>Values and dependencies</small></span></label>
+            <label class="scope-card selected"><input type="checkbox" checked name="scope" value="validation_rules" /><span class="checkbox"></span><span><strong>Validation rules</strong><small>Rules and error conditions</small></span></label>
+            <label class="scope-card selected"><input type="checkbox" checked name="scope" value="tabs" /><span class="checkbox"></span><span><strong>Tabs</strong><small>Navigation and visibility</small></span></label>
+            <label class="scope-card selected"><input type="checkbox" checked name="scope" value="reports" /><span class="checkbox"></span><span><strong>Reports</strong><small>Report definitions and columns</small></span></label>
+            <label class="scope-card selected"><input type="checkbox" checked name="scope" value="dashboards" /><span class="checkbox"></span><span><strong>Dashboards</strong><small>Dashboard configuration</small></span></label>
+            <label class="scope-card selected"><input type="checkbox" checked name="scope" value="security_profiles" /><span class="checkbox"></span><span><strong>Security profiles</strong><small>Profile and atomic security</small></span></label>
+          </div>
+          <div class="compare-row"><p>Requested coverage: <strong id="requested-coverage">All supported Vault components</strong><br />Connection status: <strong id="overall-status">Waiting for source and target</strong><span id="running-lock-note" class="running-lock-note" hidden>Running lock active — only Refresh status is available.</span></p><div class="compare-actions"><label class="result-type-control">Results type<select name="resultType" id="result-type"><option value="Differences only">Differences only</option><option value="Complete">Complete</option></select><small>Complete includes matching entries.</small></label><p id="comparison-action-message" class="comparison-action-error" role="alert" hidden></p><button type="submit" id="compare-button" disabled>Run comparison <span>→</span></button></div></div>
+        </section>
+      </form>
+
+      <section class="panel results" id="results" hidden>
+        <div class="panel-title"><div><p class="eyebrow">Comparison result</p><h2>Live comparison result</h2></div><div class="result-actions"><button class="secondary" id="copy-run-id" type="button" hidden>Copy run ID</button><button class="secondary" id="copy-support-details" type="button" hidden>Copy support details</button><button class="secondary" id="refresh-run" type="button" hidden>Refresh status</button><button class="secondary" id="reset" type="button">New comparison</button></div></div>
+        <div id="live-results" class="result-note">Awaiting a live Vault comparison result.</div><p id="live-refreshed-at" class="live-refreshed-at" hidden></p>
+        <section id="report-dashboard" class="report-dashboard" hidden>
+          <div class="dashboard-heading"><div><p class="eyebrow">Decision dashboard</p><h3>Configuration parity overview</h3></div><button id="analyze-insights" class="secondary" type="button">Analyze insights</button></div>
+          <div id="dashboard-kpis" class="dashboard-kpis"></div>
+          <div class="dashboard-grid"><section><h4>Differences by configuration area</h4><div id="area-breakdown" class="area-breakdown"></div></section><section><h4>Highest-risk entries</h4><ol id="top-risks" class="top-risks"></ol></section></div>
+          <section class="health-panel"><div><h4>Utility health</h4><p id="health-status">Checking current availability…</p></div><div id="health-details"></div></section>
+          <section id="insight-panel" class="insight-panel" hidden><div><h4>Analysis insights</h4><p id="insight-provider"></p></div><ul id="insight-list"></ul></section>
+          <section class="trend-panel"><div class="trend-heading"><div><h4>Comparison trend</h4><p id="trend-caption"></p></div><label>Period<select id="trend-days"><option value="1">Last 1 working day</option><option value="2">Last 2 working days</option><option value="3">Last 3 working days</option><option value="4">Last 4 working days</option><option value="5">Last 5 working days</option><option value="6">Last 6 working days</option><option value="7">Last 7 working days</option></select></label></div><div class="table-wrap"><table><thead><tr><th>Completed</th><th>Inspected components</th><th>Duration</th><th>Differences</th><th>Change vs previous</th><th>Changed</th><th>Missing</th><th>Added</th></tr></thead><tbody id="trend-rows"></tbody></table></div></section>
+        </section>
+        <section id="activity-console" class="activity-console" hidden aria-live="polite">
+          <h3>Backend process console</h3>
+          <p id="activity-current" hidden></p>
+          <ol id="activity-events"></ol>
+        </section>
+        <section id="comparison-outcome" class="comparison-outcome" hidden>
+          <div class="outcome-heading"><div><h3>Comparison outcome</h3><p id="difference-caption"></p></div><div class="outcome-filters" aria-label="Refine comparison outcome"><p class="filter-heading">Refine results</p><label class="filter-control"><span>Show</span><select id="difference-filter"><option value="all">All differences</option><option value="recent">Changed in last 24 hours</option><option value="recent48">Changed in last 48 hours</option><option value="changed">Changed</option><option value="missing">Missing in target</option><option value="added">Addition in target</option><option value="same">Same</option></select></label><label class="filter-control filter-area"><span>Configuration area / component family</span><select id="area-filter"><option value="all">All areas and component families</option><optgroup label="Configuration areas"><option value="Permission sets &amp; access">Permissions &amp; access</option><option value="Field-level settings">Field-level settings</option><option value="Widgets">Widgets</option><option value="Page layouts">Page layouts</option><option value="Metadata configuration">Metadata configuration</option><option value="Other configuration">Other configuration</option></optgroup><optgroup label="Component families"><option value="component:Object">Objects</option><option value="component:Object type">Object types</option><option value="component:Workflow">Workflows</option><option value="component:Lifecycle">Lifecycles</option><option value="component:Picklist">Picklists</option><option value="component:Validation rule">Validation rules</option><option value="component:Tab">Tabs</option><option value="component:Report">Reports</option><option value="component:Dashboard">Dashboards</option><option value="component:Security profile">Security profiles</option><option value="component:Permission set">Permission sets</option><option value="component:Object field">Object fields</option><option value="component:Document field">Document fields</option><option value="component:Page layout">Page layouts</option><option value="component:Widget">Widgets</option></optgroup></select></label><label class="filter-control filter-search"><span>Search component or property</span><input id="difference-search" type="search" placeholder="Find component or property" /></label></div></div>
+          <p class="filtered-total-label">Filtered totals</p>
+          <div id="difference-summary" class="summary"></div>
+          <div class="difference-paging difference-paging-top"><label class="page-size-control">Rows per view<select id="difference-page-size-top"><option value="50" selected>50</option><option value="100">100</option><option value="all">All</option></select></label><span id="difference-count-top" class="difference-count" aria-live="polite"></span><button class="secondary" id="previous-differences-top" type="button">Previous</button><span id="difference-page-top"></span><button class="secondary" id="next-differences-top" type="button">Next</button></div>
+          <div class="table-wrap"><table><thead><tr><th>Component type / area</th><th>Component / property</th><th id="source-state-header">Source value</th><th id="target-state-header">Target value</th><th>Recommended action</th></tr></thead><tbody id="difference-rows"></tbody></table></div>
+          <div class="difference-paging"><span id="difference-count-bottom" class="difference-count" aria-live="polite"></span><button class="secondary" id="previous-differences" type="button">Previous</button><span id="difference-page"></span><button class="secondary" id="next-differences" type="button">Next</button></div>
+        </section>
+        <div id="artifact-list" class="artifact-list" hidden></div>
+        <details class="utility-resources" aria-label="Utility reports and health" hidden>
+          <summary><span><span class="eyebrow">Utility reports</span><strong>Reports, health &amp; presentation</strong></span><span class="resource-summary-action">Open</span></summary>
+          <div class="resource-body">
+            <div class="resource-intro"><p>Open the latest comparison report, utility health, downtime status, or the leadership presentation.</p></div>
+            <div class="resource-links resource-report-links" aria-label="Utility report links"><a class="resource-link health-link" href="/api/health" target="_blank" rel="noopener"><strong>Health report</strong><ul><li>Current service status</li><li>DX availability and run counts</li></ul></a><a class="resource-link downtime-link" href="/api/downtime" target="_blank" rel="noopener"><strong>Downtime report</strong><ul><li>Availability measurement status</li><li>Observed interruption summary</li></ul></a><a class="resource-link ppt-resource-link" href="/deliverables/vault-parity-leadership-overview.pptx" download><strong>Leadership PPT</strong><ul><li>Leadership overview</li><li>Download presentation deck</li></ul></a></div>
+            <div class="resource-health"><strong id="resource-health-status">Checking health…</strong><span id="resource-health-details">Loading current utility status.</span></div>
+            <div class="resource-reports"><strong>Latest completed reports</strong><div id="resource-latest-reports" class="resource-report-links">Loading reports…</div></div>
+            <section class="presentation-capture"><div><h4>Presentation-ready report capture</h4><p>Keep the two most recent completed reports available for leadership screenshots and review.</p><a class="ppt-link" href="/deliverables/vault-parity-leadership-overview.pptx" download>Download draft leadership PPT</a></div><div id="capture-reports" class="capture-reports"></div></section>
+          </div>
+        </details>
+      </section>
+      <details class="panel manual-panel" hidden>
+        <summary><span class="manual-summary-heading"><span class="manual-summary-eyebrow">Optional manual workflow</span><strong>Attach an official Vault Compare report</strong></span><span class="manual-badge">Expand only when needed</span></summary>
+        <div class="manual-content">
+          <div class="manual-steps"><span><b>1</b> Run <strong>Admin &gt; Deployment &gt; Vault Compare</strong> in the source Vault.</span><span><b>2</b> Download the completed Excel workbook; download the error CSV only when Vault reports issues.</span><span><b>3</b> Create a run below, then upload the files.</span></div>
+          <p class="manual-note"><strong>Accepted input:</strong> one official Vault Compare workbook that contains both environments, plus an optional Vault error CSV. The utility parses the workbook into the same detailed result view used by the DX flow. The latest ten report runs are retained locally for up to seven days.</p>
+          <form id="manual-run-form" class="manual-form" novalidate>
+            <label>Source environment<input name="manualSource" placeholder="Connect source first" autocomplete="off" readonly required /></label>
+            <label>Target environment<input name="manualTarget" placeholder="Connect target first" autocomplete="off" readonly required /></label>
+            <button type="submit" class="secondary">Create manual comparison run</button>
+          </form>
+          <div id="artifact-upload" class="artifact-upload" hidden>
+            <label>Attach native Vault Compare workbook or error CSV<input id="artifact-file" type="file" accept=".xlsx,.csv" /></label>
+            <button type="button" class="secondary" id="upload-artifact">Upload report</button>
+            <p>Create the manual comparison run first, then select the official Vault Compare workbook or error CSV.</p>
+          </div>
+        </div>
+      </details>
+    </main>
+    <footer class="release-footer"><span>Vault Parity · Release 0.1.0-local · Read-only Veeva Vault configuration comparison</span><span id="footer-health-status">Checking utility health…</span><span class="footer-actions"><button id="copy-health-details" type="button">Copy health details</button><button id="request-restart" type="button">Restart utility</button></span></footer>
+    <script src="validation.js?v=20261125-02"></script>
+    <script src="app.js?v=20261125-02"></script>
+  </body>
+</html>

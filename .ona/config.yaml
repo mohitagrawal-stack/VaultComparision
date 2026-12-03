@@ -1,0 +1,15 @@
+services:
+  vault-parity:
+    name: Vault Parity web utility
+    commands:
+      start: perl server.pl
+      ready: curl --fail --silent --show-error http://127.0.0.1:8080/api/health
+    triggeredBy:
+      - postEnvironmentStart
+
+tasks:
+  readiness:
+    name: Run Vault Parity readiness suite
+    command: tests/run-all.sh
+    triggeredBy:
+      - manual

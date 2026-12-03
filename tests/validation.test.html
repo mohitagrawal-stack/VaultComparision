@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <title>Vault Parity validation tests</title>
+  <script src="../validation.js"></script>
+  <body>
+    <h1>Vault Parity validation tests</h1>
+    <p id="summary">Running…</p>
+    <ul id="results"></ul>
+    <script>
+      const valid = { name: 'SIT', url: 'https://sit.example.veevavault.com', username: 'service.user', credential: 'temporary' };
+      const cases = [
+        ['accepts complete HTTPS connection details', valid, true, ''],
+        ['requires a credential only when URL and username exist', { ...valid, credential: '' }, false, 'Enter credential before testing.'],
+        ['rejects a malformed URL', { ...valid, url: 'not-a-url' }, false, 'Enter valid Vault URL before testing.'],
+        ['rejects a non-web URL', { ...valid, url: 'ftp://vault.example.com' }, false, 'Enter valid Vault URL before testing.'],
+        ['requires a username only', { ...valid, username: '' }, false, 'Enter username before testing.'],
+        ['reports every missing value with readable grammar', { name: '', url: '', username: '', credential: '' }, false, 'Enter environment name, Vault URL, username, and credential before testing.'],
+        ['requires HTTPS for a Vault URL', { ...valid, url: 'http://localhost:8080' }, false, 'Enter valid Vault URL before testing.']
+      ];
+      const list = document.querySelector('#results');
+      let passed = 0;
+      for (const [name, values, expectedValid, expectedMessage] of cases) {
+        const actual = VaultParityValidation.validateConnection(values);
+        const success = actual.valid === expectedValid && actual.message === expectedMessage;
+        passed += Number(success);
+        const row = document.createElement('li');
+        row.textContent = `${success ? 'PASS' : 'FAIL'} — ${name}${success ? '' : ` (got: ${actual.message || 'valid'})`}`;
+        row.dataset.status = success ? 'pass' : 'fail';
+        list.append(row);
+      }
+      document.querySelector('#summary').textContent = `${passed}/${cases.length} tests passed`;
+      document.body.dataset.testStatus = passed === cases.length ? 'pass' : 'fail';
+    </script>
+  </body>
+</html>
