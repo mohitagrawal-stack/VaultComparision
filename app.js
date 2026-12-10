@@ -167,6 +167,7 @@ manualRunForm.addEventListener('submit', async event => {
   } catch (error) { liveResults.textContent = `Manual run not created: ${error.message}`; results.hidden = false; }
   finally { button.disabled = false; button.textContent = 'Create manual comparison run'; }
 });
+
 form.addEventListener('input', event => { syncManualEnvironmentNames(); const env = event.target.name?.startsWith('sit') ? 'sit' : event.target.name?.startsWith('uat') ? 'uat' : null; if (env && state[env]) { clearConnection(env); const message = document.querySelector(`#${env}-state`); message.textContent = 'Connection details changed — reconnect required.'; message.className = 'connection-state'; updateAvailability(); } });
 form.querySelectorAll('[name="scope"]').forEach(input => input.addEventListener('change', updateAvailability));
 selectAllScope.addEventListener('click', () => { form.querySelectorAll('[name="scope"]').forEach(input => { input.checked = true; }); updateAvailability(); });
